@@ -12,7 +12,7 @@ namespace diffpy
 
 DiffApp::DiffApp(const mpi::Communicator& comm) : opensnpy::PyApp(comm)
 {
-  opensnpy::Console::BindModule(WrapDiffusion);
+  opensnpy::console.BindModule("diffusion", WrapDiffusion);
 }
 
 } // namespace diffpy
