@@ -41,26 +41,32 @@ jobs:
       - name: install opensn
         shell: bash
         run: |
-          module load opensn/gcc/14 python3/3.12.3
+          module load opensn/gcc/16.2.0
           cd opensn && mkdir build && mkdir install && cd build
           cmake -DCMAKE_INSTALL_PREFIX=../install .. && make -j && make install
       - name: install librom
         shell: bash
         run: |
-          module load opensn/gcc/14 OpenBLAS/0.3.31 scalapack/2.2.2
+          module load opensn/gcc/16.2.0
+          # The stack provides oneMKL for BLAS and LAPACK, and a shared ScaLAPACK. libROM's own MKL
+          # search is disabled so that it uses exactly these libraries.
+          mkl=$(dirname "$(find -L "$OPENSN_STACK" -name libmkl_core.so -print -quit)")
+          blas="$mkl/libmkl_intel_lp64.so;$mkl/libmkl_sequential.so;$mkl/libmkl_core.so"
           cmake -S librom -B librom/build \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_INSTALL_PREFIX="$PWD/librom/install" \
             -DENABLE_EXAMPLES=OFF \
-            -DBLAS_LIBRARIES="$BLAS_DIR/lib64/libopenblas.a" \
-            -DLAPACK_LIBRARIES="$BLAS_DIR/lib64/libopenblas.a" \
-            -DScaLAPACK_LIBRARY="$SCALAPACK_DIR/lib/libscalapack.a"
+            -DCMAKE_DISABLE_FIND_PACKAGE_MKL=ON \
+            -DBLAS_LIBRARIES="$blas" \
+            -DLAPACK_LIBRARIES="$blas" \
+            -DScaLAPACK_LIBRARY="$(ls "$SCALAPACK_DIR"/lib*/libscalapack.so | head -1)" \
+            -DCMAKE_INSTALL_RPATH="$mkl"
           cmake --build librom/build -j
           cmake --install librom/build
       - name: compile rom
         shell: bash
         run: |
-          module load opensn/gcc/14 python3/3.12.3
+          module load opensn/gcc/16.2.0
           export OpenSn_DIR=$PWD/opensn/install
           export LIBROM_DIR=$PWD/librom/install
           cd ROM
@@ -68,7 +74,7 @@ jobs:
       - name: test rom
         shell: bash
         run: |
-          module load opensn/gcc/14 python3/3.12.3
+          module load opensn/gcc/16.2.0
           ROM/test/run_tests \
             --exe "$PWD/ROM/build/rom_app_exec" \
             --directory "$PWD/ROM/test/rom" \
