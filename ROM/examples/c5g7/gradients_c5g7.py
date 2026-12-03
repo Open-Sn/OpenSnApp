@@ -17,21 +17,17 @@ import os
 import sys
 import numpy as np
 
-if "opensn_console" not in globals():
-    from mpi4py import MPI
+from mpi4py import MPI
 
-    rank = MPI.COMM_WORLD.rank
+rank = MPI.COMM_WORLD.rank
+
+if "opensn_console" not in globals():
     sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../../")))
     from pyopensn.aquad import GLCProductQuadrature2DXY
     from pyopensn.mesh import FromFileMeshGenerator, PETScGraphPartitioner
     from pyopensn.xs import MultiGroupXS
     from pyopensn.solver import DiscreteOrdinatesProblem
     from pyopensn.post import CrossSectionSensitivityPostprocessor
-else:
-    try:
-        rank = mpi_comm.rank
-    except NameError:
-        rank = 0
 
 
 def _global_int(name, default):
