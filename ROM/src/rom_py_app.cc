@@ -12,7 +12,7 @@ namespace rompy
 
 ROMApp::ROMApp(const mpi::Communicator& comm) : opensnpy::PyApp(comm)
 {
-  opensnpy::console.BindModule(WrapROM);
+  opensnpy::console.BindModule("rom", WrapROM);
 }
 
 } // namespace rompy
