@@ -3,6 +3,8 @@
 
 #include "modules/linear_boltzmann_solvers/discrete_ordinates_problem/discrete_ordinates_problem.h"
 #include "modules/linear_boltzmann_solvers/discrete_ordinates_problem/iterative_methods/wgs_context.h"
+#include "modules/linear_boltzmann_solvers/lbs_problem/flux_moment_layout.h"
+#include "modules/linear_boltzmann_solvers/lbs_problem/groupset_blocked_vector.h"
 #include "framework/parameters/input_parameters.h"
 #include "framework/logging/log.h"
 #include "framework/runtime.h"
@@ -12,6 +14,8 @@
 #include <fstream>
 #include <memory>
 #include <cassert>
+#include <span>
+#include <utility>
 
 namespace opensn
 {
@@ -71,7 +75,8 @@ ROMProblem::TakeSample(int id)
   auto num_moments = lbs_problem_->GetNumMoments();
   auto num_groups = lbs_problem_->GetNumGroups();
   auto num_local_nodes = lbs_problem_->GetLocalNodeCount();
-  std::vector<double> phi_new_local = lbs_problem_->GetPhiNewLocal();
+  const auto& layout = lbs_problem_->GetFluxMomentLayout();
+  const auto phi_new_local = std::as_const(*lbs_problem_).GetPhiNewLocal().Data();
 
   for (int g = 0; g < num_groups; ++g)
   {
@@ -86,16 +91,10 @@ ROMProblem::TakeSample(int id)
 
     for (int n = 0; n < num_local_nodes; ++n)
     {
-      size_t node_base_full = n * num_moments * num_groups;
       size_t node_base_group = n * num_moments;
 
       for (int m = 0; m < num_moments; ++m)
-      {
-        auto idx_full = node_base_full + m * num_groups + g;
-        auto idx_group = node_base_group + m;
-
-        phi_group[idx_group] = phi_new_local[idx_full];
-      }
+        phi_group[node_base_group + m] = phi_new_local[layout.MapDOF(n, m, g)];
     }
 
     generator.takeSample(phi_group.data());
@@ -215,6 +214,7 @@ ROMProblem::AssembleAU()
   auto gs_context = std::dynamic_pointer_cast<WGSContext>(raw_context);
   const auto scope = gs_context->GetLHSSourceScope();
 
+  const auto& layout = lbs_problem_->GetFluxMomentLayout();
   auto& phi_old_local = lbs_problem_->GetPhiOldLocal();
   auto& q_moments_local = lbs_problem_->GetQMomentsLocal();
 
@@ -223,23 +223,26 @@ ROMProblem::AssembleAU()
     for (auto r = 0; r < rom_rank; ++r)
     {
       std::vector<double> basis_local(num_local_dofs, 0.0);
-      phi_old_local.assign(phi_old_local.size(), 0.0);
+      phi_old_local.Fill(0.0);
 
       auto col_g = Ugs[g]->getColumn(r);
       size_t rowg = 0;
       for (size_t n = 0; n < num_local_nodes; ++n)
         for (size_t m = 0; m < static_cast<size_t>(num_moments); ++m, ++rowg)
         {
-          const size_t row_phi = n * (num_moments * num_groups) + m * num_groups + g;
-          basis_local[row_phi] = col_g->item(rowg);
+          basis_local[layout.MapDOF(n, m, g)] = col_g->item(rowg);
         }
 
-      q_moments_local.assign(q_moments_local.size(), 0.0);
-      gs_context->set_source_function(gs_context->groupset, q_moments_local, basis_local, scope);
+      q_moments_local.Fill(0.0);
+      gs_context->set_source_function(
+        gs_context->groupset,
+        q_moments_local.Blocks(),
+        GroupsetBlockedSpan<const double>(std::span<const double>(basis_local), layout),
+        scope);
 
       // Sweep
       gs_context->ApplyInverseTransportOperator(scope);
-      std::vector<double> phi_new_local = lbs_problem_->GetPhiNewLocal();
+      const auto phi_new_local = std::as_const(*lbs_problem_).GetPhiNewLocal().Data();
 
       const auto col_idx = g * rom_rank + r;
       for (size_t i = 0; i < static_cast<size_t>(num_local_dofs); ++i)
@@ -267,13 +270,13 @@ ROMProblem::AssembleRHS()
   auto& phi_old_local = lbs_problem_->GetPhiOldLocal();
   auto& q_moments_local = lbs_problem_->GetQMomentsLocal();
 
-  q_moments_local.assign(q_moments_local.size(), 0.0);
+  q_moments_local.Fill(0.0);
   gs_context_ptr->set_source_function(
-    gs_context_ptr->groupset, q_moments_local, phi_old_local, scope);
+    gs_context_ptr->groupset, q_moments_local.Blocks(), phi_old_local.ConstBlocks(), scope);
 
   // Sweep
   gs_context_ptr->ApplyInverseTransportOperator(scope);
-  std::vector<double> phi_new_local = lbs_problem_->GetPhiNewLocal();
+  const auto phi_new_local = std::as_const(*lbs_problem_).GetPhiNewLocal().Data();
 
   for (int i = 0; i < num_local_dofs; ++i)
     (*b)(i) = phi_new_local[i];
@@ -296,6 +299,7 @@ ROMProblem::AssembleBU()
   auto gs_context = std::dynamic_pointer_cast<WGSContext>(raw_context);
   const auto scope = APPLY_AGS_FISSION_SOURCES | APPLY_WGS_FISSION_SOURCES;
 
+  const auto& layout = lbs_problem_->GetFluxMomentLayout();
   auto& phi_old_local = lbs_problem_->GetPhiOldLocal();
   auto& q_moments_local = lbs_problem_->GetQMomentsLocal();
 
@@ -304,23 +308,26 @@ ROMProblem::AssembleBU()
     for (auto r = 0; r < rom_rank; ++r)
     {
       std::vector<double> basis_local(num_local_dofs, 0.0);
-      phi_old_local.assign(phi_old_local.size(), 0.0);
+      phi_old_local.Fill(0.0);
 
       auto col_g = Ugs_[g]->getColumn(r);
       size_t rowg = 0;
       for (size_t n = 0; n < num_local_nodes; ++n)
         for (size_t m = 0; m < static_cast<size_t>(num_moments); ++m, ++rowg)
         {
-          const size_t row_phi = n * (num_moments * num_groups) + m * num_groups + g;
-          basis_local[row_phi] = col_g->item(rowg);
+          basis_local[layout.MapDOF(n, m, g)] = col_g->item(rowg);
         }
 
-      q_moments_local.assign(q_moments_local.size(), 0.0);
-      gs_context->set_source_function(gs_context->groupset, q_moments_local, basis_local, scope);
+      q_moments_local.Fill(0.0);
+      gs_context->set_source_function(
+        gs_context->groupset,
+        q_moments_local.Blocks(),
+        GroupsetBlockedSpan<const double>(std::span<const double>(basis_local), layout),
+        scope);
 
       // Sweep
       gs_context->ApplyInverseTransportOperator(scope);
-      std::vector<double> phi_new_local = lbs_problem_->GetPhiNewLocal();
+      const auto phi_new_local = std::as_const(*lbs_problem_).GetPhiNewLocal().Data();
 
       const auto col_idx = g * rom_rank + r;
       for (size_t i = 0; i < static_cast<size_t>(num_local_dofs); ++i)
@@ -384,8 +391,10 @@ ROMProblem::MIPOD(std::shared_ptr<CAROM::Matrix>& AU, std::shared_ptr<CAROM::Vec
   auto num_local_nodes = lbs_problem_->GetLocalNodeCount();
   auto num_local_dofs = num_local_nodes * num_moments * num_groups;
 
-  auto& phi_new_local = lbs_problem_->GetPhiNewLocal();
-  phi_new_local.assign(phi_new_local.size(), 0.0);
+  const auto& layout = lbs_problem_->GetFluxMomentLayout();
+  auto& phi_new = lbs_problem_->GetPhiNewLocal();
+  phi_new.Fill(0.0);
+  const auto phi_new_local = phi_new.Data();
 
   for (int g = 0; g < num_groups; ++g)
   {
@@ -399,9 +408,7 @@ ROMProblem::MIPOD(std::shared_ptr<CAROM::Matrix>& AU, std::shared_ptr<CAROM::Vec
       for (size_t n = 0; n < num_local_nodes; ++n)
         for (size_t m = 0; m < static_cast<size_t>(num_moments); ++m, ++row_g)
         {
-          const size_t row_phi =
-            n * (num_moments * num_groups) + m * num_groups + static_cast<size_t>(g);
-          phi_new_local[row_phi] += cr * col_g->item(row_g);
+          phi_new_local[layout.MapDOF(n, m, g)] += cr * col_g->item(row_g);
         }
     }
   }
@@ -447,8 +454,10 @@ ROMProblem::MIPOD(std::shared_ptr<CAROM::Matrix>& AU, std::shared_ptr<CAROM::Mat
   auto num_local_nodes = lbs_problem_->GetLocalNodeCount();
   auto num_local_dofs = num_local_nodes * num_moments * num_groups;
 
-  auto& phi_new_local = lbs_problem_->GetPhiNewLocal();
-  phi_new_local.assign(phi_new_local.size(), 0.0);
+  const auto& layout = lbs_problem_->GetFluxMomentLayout();
+  auto& phi_new = lbs_problem_->GetPhiNewLocal();
+  phi_new.Fill(0.0);
+  const auto phi_new_local = phi_new.Data();
 
   for (int g = 0; g < num_groups; ++g)
   {
@@ -462,9 +471,7 @@ ROMProblem::MIPOD(std::shared_ptr<CAROM::Matrix>& AU, std::shared_ptr<CAROM::Mat
       for (size_t n = 0; n < (size_t)num_local_nodes; ++n)
         for (size_t m = 0; m < (size_t)num_moments; ++m, ++row_g)
         {
-          const size_t row_phi =
-            n * ((size_t)num_moments * (size_t)num_groups) + m * (size_t)num_groups + (size_t)g;
-          phi_new_local[row_phi] += cr * col_g->item(row_g);
+          phi_new_local[layout.MapDOF(n, m, g)] += cr * col_g->item(row_g);
         }
     }
   }
@@ -485,8 +492,10 @@ ROMProblem::SolveROM(std::shared_ptr<CAROM::Matrix>& Ar, std::shared_ptr<CAROM::
   auto num_local_nodes = lbs_problem_->GetLocalNodeCount();
   auto num_local_dofs = num_local_nodes * num_moments * num_groups;
 
-  auto& phi_new_local = lbs_problem_->GetPhiNewLocal();
-  phi_new_local.assign(phi_new_local.size(), 0.0);
+  const auto& layout = lbs_problem_->GetFluxMomentLayout();
+  auto& phi_new = lbs_problem_->GetPhiNewLocal();
+  phi_new.Fill(0.0);
+  const auto phi_new_local = phi_new.Data();
 
   for (int g = 0; g < num_groups; ++g)
   {
@@ -500,9 +509,7 @@ ROMProblem::SolveROM(std::shared_ptr<CAROM::Matrix>& Ar, std::shared_ptr<CAROM::
       for (size_t n = 0; n < num_local_nodes; ++n)
         for (size_t m = 0; m < static_cast<size_t>(num_moments); ++m, ++row_g)
         {
-          const size_t row_phi =
-            n * (num_moments * num_groups) + m * num_groups + static_cast<size_t>(g);
-          phi_new_local[row_phi] += cr * col_g->item(row_g);
+          phi_new_local[layout.MapDOF(n, m, g)] += cr * col_g->item(row_g);
         }
     }
   }
@@ -545,8 +552,10 @@ ROMProblem::SolveROM(std::shared_ptr<CAROM::Matrix>& Ar, std::shared_ptr<CAROM::
   auto num_local_nodes = lbs_problem_->GetLocalNodeCount();
   auto num_local_dofs = num_local_nodes * num_moments * num_groups;
 
-  auto& phi_new_local = lbs_problem_->GetPhiNewLocal();
-  phi_new_local.assign(phi_new_local.size(), 0.0);
+  const auto& layout = lbs_problem_->GetFluxMomentLayout();
+  auto& phi_new = lbs_problem_->GetPhiNewLocal();
+  phi_new.Fill(0.0);
+  const auto phi_new_local = phi_new.Data();
 
   for (int g = 0; g < num_groups; ++g)
   {
@@ -560,9 +569,7 @@ ROMProblem::SolveROM(std::shared_ptr<CAROM::Matrix>& Ar, std::shared_ptr<CAROM::
       for (size_t n = 0; n < (size_t)num_local_nodes; ++n)
         for (size_t m = 0; m < (size_t)num_moments; ++m, ++row_g)
         {
-          const size_t row_phi =
-            n * ((size_t)num_moments * (size_t)num_groups) + m * (size_t)num_groups + (size_t)g;
-          phi_new_local[row_phi] += cr * col_g->item(row_g);
+          phi_new_local[layout.MapDOF(n, m, g)] += cr * col_g->item(row_g);
         }
     }
   }
