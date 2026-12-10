@@ -4,6 +4,7 @@
 #include "modules/linear_boltzmann_solvers/discrete_ordinates_problem/solvers/steady_state_solver.h"
 #include "modules/linear_boltzmann_solvers/discrete_ordinates_problem/discrete_ordinates_problem.h"
 #include "modules/linear_boltzmann_solvers/discrete_ordinates_problem/iterative_methods/ags_linear_solver.h"
+#include "modules/linear_boltzmann_solvers/discrete_ordinates_problem/iterative_methods/wgs_context.h"
 #include "framework/runtime.h"
 #include "steady_state_rom_solver.h"
 #include <memory>
@@ -44,6 +45,8 @@ SteadyStateROMSolver::ExecuteSolver()
 
   if (rom_options.phase == Phase::OFFLINE)
   {
+    // The solver's across-groupset settings apply while it solves.
+    const auto ags_settings = ApplyAGSSettings();
     auto& ags_solver = *lbs_problem_->GetAGSSolver();
 
     auto start = std::chrono::high_resolution_clock::now();
