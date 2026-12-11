@@ -86,6 +86,11 @@ void WrapROM(py::module& m)
             The ROM controller (bases, reduced systems, interpolation).
         name : str
             Required solver name for logging/monitors.
+
+        The solver also takes the across-groupset settings of
+        :class:`pyopensn.solver.SteadyStateSourceSolver`: ``max_ags_iterations``,
+        ``ags_tolerance``, ``ags_convergence_check``, and ``ags_groupset_order``.
+        They apply to the full-order solve of the offline phase.
         )"
       );
 
