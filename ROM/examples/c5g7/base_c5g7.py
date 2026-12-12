@@ -15,6 +15,7 @@ from pyopensn.aquad import GLCProductQuadrature2DXY
 from pyopensn.mesh import FromFileMeshGenerator, PETScGraphPartitioner
 from pyopensn.xs import MultiGroupXS
 from pyopensn.solver import DiscreteOrdinatesProblem
+from opensn_rom import NLKEigenROMSolver, PowerIterationROMSolver, ROMProblem
 
 
 def _global_int(name, default):

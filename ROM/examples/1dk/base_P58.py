@@ -3,6 +3,13 @@
 import numpy as np
 import os
 
+from opensn_rom import NLKEigenROMSolver, PowerIterationROMSolver, ROMProblem
+from pyopensn.aquad import GLProductQuadrature1DSlab
+from pyopensn.logvol import RPPLogicalVolume
+from pyopensn.mesh import OrthogonalMeshGenerator
+from pyopensn.solver import DiscreteOrdinatesProblem
+from pyopensn.xs import MultiGroupXS
+
 
 def _collect_new_point():
     """Collect p0, p1, ... command-line parameters into a Python list.

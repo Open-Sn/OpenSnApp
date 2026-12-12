@@ -1,30 +1,21 @@
 // SPDX-FileCopyrightText: 2025 The OpenSn Authors <https://open-sn.github.io/opensn/>
 // SPDX-License-Identifier: MIT
 
-#include "rom_py_app.h"
-#include "petsc.h"
+#include "py_wrappers.h"
+#include "python/lib/py_app.h"
+#include "python/lib/run_console.h"
+#include <pybind11/embed.h>
+
+// The console provides opensn_rom as a built-in module, as it provides pyopensn.
+PYBIND11_EMBEDDED_MODULE(opensn_rom, m)
+{
+  // pyopensn registers the OpenSn classes that the ROM classes use.
+  py::module_::import("pyopensn");
+  opensn::WrapROM(m);
+}
 
 int
 main(int argc, char** argv)
 {
-  mpi::Environment env(argc, argv);
-
-  PetscCall(PetscInitializeNoArguments()); // NOLINT(bugprone-casting-through-void)
-
-  int retval = EXIT_SUCCESS;
-  try
-  {
-    py::scoped_interpreter guard{};
-    rompy::ROMApp app(MPI_COMM_WORLD); // NOLINT(bugprone-casting-through-void)
-    retval = app.Run(argc, argv);
-  }
-  catch (...)
-  {
-    std::fprintf(stderr, "Unknown fatal error\n");
-    retval = EXIT_FAILURE;
-  }
-
-  PetscFinalize();
-
-  return retval;
+  return opensnpy::RunConsole<opensnpy::PyApp>(argc, argv);
 }

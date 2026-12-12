@@ -248,11 +248,4 @@ void WrapROM(py::module& m)
 }
 // clang-format on
 
-void
-py_rom(py::module& pyopensn)
-{
-  auto rom = pyopensn.def_submodule("rom", "ROM module.");
-  WrapROM(rom);
-}
-
 } // namespace opensn

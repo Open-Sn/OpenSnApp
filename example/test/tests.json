@@ -1,0 +1,13 @@
+[
+  {
+    "file": "block_volumes.py",
+    "comment": "The two blocks of a 4 x 4 mesh of the unit square, each split between 2 ranks, have the exact areas 0.75 and 0.25, and a block without cells has area 0",
+    "num_procs": 2,
+    "weight_class": "short",
+    "checks": [
+      {"type": "KeyValuePair", "key": "BLOCK_VOLUME_0=", "goldvalue": 0.75, "abs_tol": 1e-14},
+      {"type": "KeyValuePair", "key": "BLOCK_VOLUME_1=", "goldvalue": 0.25, "abs_tol": 1e-14},
+      {"type": "KeyValuePair", "key": "BLOCK_VOLUME_2=", "goldvalue": 0.0, "abs_tol": 0}
+    ]
+  }
+]

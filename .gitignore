@@ -70,3 +70,5 @@ examples/*/output/*
 examples/*/results/*
 ROM/test/work/
 ROM/test/rom/out/
+example/test/out/
+diffusion/test/**/out/

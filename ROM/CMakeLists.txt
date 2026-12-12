@@ -32,32 +32,7 @@ message(STATUS "libROM library: ${LIBROM_LIBRARY}")
 
 file(GLOB_RECURSE ROM_SRCS CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/src/rom/*.cc)
 
-# Python module
-add_library(romapp MODULE
-    src/main.cc
-    src/rom_py_app.cc
-    src/rom.cc
-    ${ROM_SRCS}
-)
-
-target_include_directories(romapp 
-    PRIVATE 
-    ${LIBROM_INCLUDE_DIR}
-)
-target_link_libraries(romapp 
-    PRIVATE 
-    opensn::opensn
-    opensn::libopensnpy
-    pybind11::module 
-    ${LIBROM_LIBRARY})
-
-set_target_properties(romapp PROPERTIES
-    PREFIX ""
-    OUTPUT_NAME "romapp"
-    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/python
-)
-
-add_executable(rom_app_exec src/main.cc src/rom_py_app.cc src/rom.cc ${ROM_SRCS})
+add_executable(rom_app_exec src/main.cc src/rom.cc ${ROM_SRCS})
 target_include_directories(rom_app_exec PRIVATE
     ${LIBROM_INCLUDE_DIR}
 )

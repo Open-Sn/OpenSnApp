@@ -3,6 +3,14 @@
 import os
 import numpy as np
 
+from opensn_rom import PowerIterationROMSolver, ROMProblem
+from pyopensn.aquad import GLProductQuadrature1DSlab
+from pyopensn.logvol import RPPLogicalVolume
+from pyopensn.mesh import OrthogonalMeshGenerator
+from pyopensn.post import CrossSectionSensitivityPostprocessor
+from pyopensn.solver import DiscreteOrdinatesProblem
+from pyopensn.xs import MultiGroupXS
+
 
 def _get_rank():
     try:

@@ -187,12 +187,4 @@ WrapDiffusion(py::module& diffusion)
   // clang-format on
 }
 
-// Wrap the diffusion components of OpenSn
-void
-py_diffusion(py::module& pyopensn)
-{
-  py::module diffusion = pyopensn.def_submodule("diffusion", "Diffusion function module.");
-  WrapDiffusion(diffusion);
-}
-
 } // namespace opensn
