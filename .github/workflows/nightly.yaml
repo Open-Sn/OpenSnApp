@@ -28,7 +28,7 @@ jobs:
       - name: clean build directories
         shell: bash
         run: |
-          rm -rf opensn/build opensn/install ROM/build diffusion/build
+          rm -rf opensn/build opensn/install ROM/build diffusion/build example/build
       - name: install opensn
         shell: bash
         run: |
@@ -67,3 +67,17 @@ jobs:
           test/run_tests \
             --exe "$PWD/build/diff_app_exec" \
             --directory "$PWD/test/diffusion"
+      - name: compile example
+        shell: bash
+        run: |
+          module load opensn/gcc/16.2.0
+          export OpenSn_DIR=$PWD/opensn/install
+          cd example
+          mkdir build && cd build && cmake .. && make -j
+      - name: test example
+        shell: bash
+        run: |
+          module load opensn/gcc/16.2.0
+          opensn/test/run_tests \
+            --exe "$PWD/example/build/example_app_exec" \
+            --directory "$PWD/example/test"
