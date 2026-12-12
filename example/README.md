@@ -37,7 +37,10 @@ The input is the same with the console application and with the Python module.
 
 Build against an installed OpenSn, with the compiler, MPI, and Python that
 built it. The Python module also needs an OpenSn built with
-`-DOPENSN_WITH_PYTHON_MODULE=ON`.
+`-DOPENSN_WITH_PYTHON_MODULE=ON`, whose `cmake --install` installs `pyopensn`
+in `<OpenSn install prefix>/lib/pythonX.Y/site-packages`. CMake reports that
+directory as `OpenSn_PYTHON_DIR`. Use that `pyopensn`, not one that pip
+installed, so that the module and `pyopensn` load the same `libopensn`.
 
 ```shell
 cmake -S . -B build -DCMAKE_PREFIX_PATH=<OpenSn install prefix>
@@ -52,10 +55,11 @@ With the console application:
 mpiexec -n 2 build/example_app_exec -i test/block_volumes.py
 ```
 
-With the Python module, with `pyopensn` installed:
+With the Python module:
 
 ```shell
-PYTHONPATH=build mpiexec -n 2 python3 test/block_volumes.py
+export PYTHONPATH=<OpenSn_PYTHON_DIR>:build
+mpiexec -n 2 python3 test/block_volumes.py
 ```
 
 An input must not be named `opensn_example.py`, or it would import itself
@@ -67,8 +71,8 @@ Run the test with OpenSn's regression runner, from an OpenSn source tree:
 
 ```shell
 <OpenSn source>/test/run_tests --exe build/example_app_exec -d test
-PYTHONPATH=build <OpenSn source>/test/run_tests --engine=module \
-  --exe build/example_app_exec -d test
+PYTHONPATH=<OpenSn_PYTHON_DIR>:build <OpenSn source>/test/run_tests \
+  --engine=module --exe build/example_app_exec -d test
 ```
 
 The runner requires `--exe` with `--engine=module` too, although it runs the
