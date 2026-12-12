@@ -11,8 +11,7 @@ namespace py = pybind11;
 namespace opensn
 {
 
-// Wrap the ROM components of app
-void py_rom(py::module& pyopensn);
+/// Binds the ROM classes in `ROM`, the module opensn_rom.
 void WrapROM(py::module& ROM);
 
 /// Translate a Python dictionary into a ParameterBlock.

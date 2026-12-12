@@ -12,8 +12,7 @@ namespace py = pybind11;
 namespace opensn
 {
 
-// Wrap the diffusion components of OpenSn
-void py_diffusion(py::module& pyopensn);
+/// Binds the diffusion classes in `diffusion`, the module opensn_diffusion.
 void WrapDiffusion(py::module& diffusion);
 
 /// Translate a Python dictionary into a ParameterBlock.

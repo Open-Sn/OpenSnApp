@@ -17,6 +17,7 @@ from pyopensn.source import VolumetricSource
 from pyopensn.aquad import GLCProductQuadrature2DXY
 from pyopensn.solver import DiscreteOrdinatesProblem
 from pyopensn.logvol import RPPLogicalVolume
+from opensn_rom import ROMProblem, SteadyStateROMSolver
 
 if __name__ == "__main__":
 

@@ -28,13 +28,13 @@ jobs:
       - name: clean build directories
         shell: bash
         run: |
-          rm -rf opensn/build opensn/install ROM/build diffusion/build
+          rm -rf opensn/build opensn/install ROM/build diffusion/build example/build
       - name: install opensn
         shell: bash
         run: |
           module load opensn/gcc/16.2.0
           cd opensn && mkdir build && mkdir install && cd build 
-          cmake -DCMAKE_INSTALL_PREFIX=../install .. && make -j && make install
+          cmake -DCMAKE_INSTALL_PREFIX=../install -DOPENSN_WITH_PYTHON_MODULE=ON .. && make -j && make install
       - name: compile rom
         shell: bash
         run: |
@@ -67,3 +67,27 @@ jobs:
           test/run_tests \
             --exe "$PWD/build/diff_app_exec" \
             --directory "$PWD/test/diffusion"
+      - name: compile example
+        shell: bash
+        run: |
+          module load opensn/gcc/16.2.0
+          export OpenSn_DIR=$PWD/opensn/install
+          cd example
+          mkdir build && cd build && cmake .. && make -j
+      - name: test example
+        shell: bash
+        run: |
+          module load opensn/gcc/16.2.0
+          opensn/test/run_tests \
+            --exe "$PWD/example/build/example_app_exec" \
+            --directory "$PWD/example/test"
+      - name: test example module
+        shell: bash
+        run: |
+          module load opensn/gcc/16.2.0
+          # The installed pyopensn, in <libdir>/pythonX.Y/site-packages under the prefix
+          pyopensn_dir=$(dirname "$(find "$PWD/opensn/install" -type d -name pyopensn | head -n 1)")
+          export PYTHONPATH="$pyopensn_dir:$PWD/example/build${PYTHONPATH:+:$PYTHONPATH}"
+          opensn/test/run_tests --engine=module \
+            --exe "$PWD/example/build/example_app_exec" \
+            --directory "$PWD/example/test"

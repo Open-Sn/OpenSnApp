@@ -1,0 +1,68 @@
+mpiexec -n  4 /Users/dhawkins/opensn_dev/OpenSnApp_run_console/diffusion/build/diff_app_exec -i d_diffusion_2d_3a_analytical_coef.py --suppress-color --py master_export=False 
+OpenSn version 1.0.1
+2026-12-11 19:46:48 Running OpenSn with 4 processes
+MPI library: Open MPI v5.0.8, package: Open MPI brew@Sequoia-arm64.local Distribution, ident: 5.0.8, repo rev: v5.0.8, May 30, 2025
+OpenSn number of arguments supplied: 5
+
+[0]  00:00:00.3  Done checking cell-center-to-face orientations
+[0]  00:00:00.3  Establishing cell connectivity
+[0]  00:00:00.3  Vertex cell subscriptions complete
+[0]  00:00:00.3  Surpassing cell 1000 of 10000 (10%)
+[0]  00:00:00.3  Surpassing cell 2000 of 10000 (20%)
+[0]  00:00:00.3  Surpassing cell 3001 of 10000 (30%)
+[0]  00:00:00.4  Surpassing cell 4000 of 10000 (40%)
+[0]  00:00:00.4  Surpassing cell 5000 of 10000 (50%)
+[0]  00:00:00.4  Surpassing cell 6001 of 10000 (60%)
+[0]  00:00:00.4  Surpassing cell 7001 of 10000 (70%)
+[0]  00:00:00.4  Surpassing cell 8000 of 10000 (80%)
+[0]  00:00:00.4  Surpassing cell 9000 of 10000 (90%)
+[0]  00:00:00.4  Surpassing cell 10000 of 10000 (100%)
+[0]  00:00:00.4  Establishing cell boundary connectivity
+[0]  00:00:00.4  Done establishing cell connectivity
+[0]  00:00:00.4  Number of cells per partition (max,min,avg) = 2512,2473,2500
+
+[0]  00:00:00.4  Mesh statistics:
+[0]  00:00:00.4    Global cell count             : 10000
+[0]  00:00:00.4    Local cell count (avg,max,min): 2500,2512,2473
+[0]  00:00:00.4    Ghost-to-local ratio (avg)    : 0.0435952
+
+[0]  00:00:00.4  Done setting block id 0 to all cells
+[0]  00:00:00.4  Boundary 0 set as Dirichlet with value 0
+[0]  00:00:00.4  Boundary 2 set as Dirichlet with value 0
+[0]  00:00:00.4  Boundary 3 set as Dirichlet with value 0
+[0]  00:00:00.4  Boundary 1 set as Dirichlet with value 0
+
+[0]  00:00:00.4  00:00:00.4 DFEMDiffusionSolver: Initializing DFEM Diffusion solver 
+[0]  00:00:00.4  Global num cells: 10000
+[0]  00:00:00.4  Boundary 0 set to dirichlet.
+[0]  00:00:00.4  Boundary 1 set to dirichlet.
+[0]  00:00:00.4  Boundary 2 set to dirichlet.
+[0]  00:00:00.4  Boundary 3 set to dirichlet.
+[0]  00:00:00.4  Num local DOFs: 10048
+[0]  00:00:00.4  Num globl DOFs: 40000
+
+[0]  00:00:00.4  Executing DFEM IP Diffusion solver
+[0]  00:00:00.4  Assembling system: 
+[0]  00:00:08.2  Global assembly
+[0]  00:00:08.2  Done global assembly
+[0]  00:00:08.2  Solving: 
+[0]  00:00:08.3  DFEMDiffusionSolver iteration = 0, residual = 1.155728e+02
+[0]  00:00:08.3  DFEMDiffusionSolver iteration = 1, residual = 8.854447e+00
+[0]  00:00:08.3  DFEMDiffusionSolver iteration = 2, residual = 3.620426e+00
+[0]  00:00:08.3  DFEMDiffusionSolver iteration = 3, residual = 1.003284e+00
+[0]  00:00:08.3  DFEMDiffusionSolver iteration = 4, residual = 2.288744e-01
+[0]  00:00:08.3  DFEMDiffusionSolver iteration = 5, residual = 4.467985e-02
+[0]  00:00:08.3  DFEMDiffusionSolver iteration = 6, residual = 9.601953e-03
+[0]  00:00:08.3  DFEMDiffusionSolver iteration = 7, residual = 2.133905e-03
+[0]  00:00:08.3  DFEMDiffusionSolver iteration = 8, residual = 5.025722e-04
+[0]  00:00:08.3  DFEMDiffusionSolver iteration = 9, residual = 1.371205e-04
+[0]  00:00:08.3  DFEMDiffusionSolver iteration = 10, residual = 3.986978e-05
+[0]  00:00:08.3  DFEMDiffusionSolver iteration = 11, residual = 1.010011e-05
+[0]  00:00:08.3  DFEMDiffusionSolver iteration = 12, residual = 2.700405e-06
+[0]  00:00:08.3  DFEMDiffusionSolver iteration = 13, residual = 6.806638e-07
+[0]  00:00:08.3  Done solving
+Max-value=0.021924
+
+Total peak host memory usage: 0.39143 GB
+Elapsed execution time: 00:00:08.3
+2026-12-11 19:46:56 OpenSn finished execution

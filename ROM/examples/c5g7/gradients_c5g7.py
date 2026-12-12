@@ -27,6 +27,7 @@ from pyopensn.mesh import FromFileMeshGenerator, PETScGraphPartitioner
 from pyopensn.xs import MultiGroupXS
 from pyopensn.solver import DiscreteOrdinatesProblem
 from pyopensn.post import CrossSectionSensitivityPostprocessor
+from opensn_rom import NLKEigenROMSolver, ROMProblem
 
 
 def _global_int(name, default):
