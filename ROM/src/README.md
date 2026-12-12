@@ -7,13 +7,12 @@ C++ sources for the application. This folder contains the main entry point, ROM 
 ## Key files
 
 - [`main.cc`](main.cc)  
-  Application entry point.
+  Application entry point. It provides the ROM classes as the built-in module
+  `opensn_rom`, so inputs import them with `from opensn_rom import ...`, and it
+  runs the console through `RunConsole`.
 
 - [`rom.cc`](rom.cc)  
-  Top-level ROM plumbing/glue code.
-
-- [`rom_py_app.h`](rom_py_app.h), [`rom_py_app.cc`](rom_py_app.cc)  
-  ROM “Python app” integration layer (app interface invoked from Python-side workflows).
+  Top-level ROM plumbing/glue code, and `WrapROM`, which binds the ROM classes.
 
 - [`py_wrappers.h`](py_wrappers.h)  
   C++ declarations for Python-facing wrappers (bindings/glue utilities).

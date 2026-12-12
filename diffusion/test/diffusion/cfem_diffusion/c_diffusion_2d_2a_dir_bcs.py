@@ -13,7 +13,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.
 from pyopensn.mesh import OrthogonalMeshGenerator
 from pyopensn.fieldfunc import FieldFunctionInterpolationVolume
 from pyopensn.logvol import RPPLogicalVolume
-from pyopensn.diffusion import CFEMDiffusionSolver
+from opensn_diffusion import CFEMDiffusionSolver
 
 if __name__ == "__main__":
 

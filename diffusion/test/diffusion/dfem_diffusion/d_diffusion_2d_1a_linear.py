@@ -14,7 +14,7 @@ from pyopensn.mesh import OrthogonalMeshGenerator
 from pyopensn.fieldfunc import FieldFunctionInterpolationLine, FieldFunctionInterpolationVolume
 from pyopensn.math import Vector3
 from pyopensn.logvol import RPPLogicalVolume
-from pyopensn.diffusion import DFEMDiffusionSolver
+from opensn_diffusion import DFEMDiffusionSolver
 
 if __name__ == "__main__":
 

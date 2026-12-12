@@ -15,7 +15,6 @@ file(GLOB_RECURSE DIFFUSION_SRCS CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/src/dif
 add_executable(
   diff_app_exec
   src/main.cc
-  src/diff_py_app.cc
   src/diffusion.cc
   ${DIFFUSION_SRCS}
 )

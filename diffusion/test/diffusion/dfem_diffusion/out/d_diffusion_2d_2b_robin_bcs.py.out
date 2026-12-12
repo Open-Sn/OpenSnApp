@@ -1,0 +1,67 @@
+mpiexec -n  4 /Users/dhawkins/opensn_dev/OpenSnApp_run_console/diffusion/build/diff_app_exec -i d_diffusion_2d_2b_robin_bcs.py --suppress-color --py master_export=False 
+OpenSn version 1.0.1
+2026-12-11 19:46:44 Running OpenSn with 4 processes
+MPI library: Open MPI v5.0.8, package: Open MPI brew@Sequoia-arm64.local Distribution, ident: 5.0.8, repo rev: v5.0.8, May 30, 2025
+OpenSn number of arguments supplied: 5
+
+[0]  00:00:00.4  Done checking cell-center-to-face orientations
+[0]  00:00:00.4  Establishing cell connectivity
+[0]  00:00:00.4  Vertex cell subscriptions complete
+[0]  00:00:00.4  Surpassing cell 160 of 1600 (10%)
+[0]  00:00:00.4  Surpassing cell 320 of 1600 (20%)
+[0]  00:00:00.4  Surpassing cell 481 of 1600 (30%)
+[0]  00:00:00.4  Surpassing cell 640 of 1600 (40%)
+[0]  00:00:00.4  Surpassing cell 800 of 1600 (50%)
+[0]  00:00:00.4  Surpassing cell 961 of 1600 (60%)
+[0]  00:00:00.4  Surpassing cell 1121 of 1600 (70%)
+[0]  00:00:00.4  Surpassing cell 1280 of 1600 (80%)
+[0]  00:00:00.4  Surpassing cell 1440 of 1600 (90%)
+[0]  00:00:00.4  Surpassing cell 1600 of 1600 (100%)
+[0]  00:00:00.4  Establishing cell boundary connectivity
+[0]  00:00:00.4  Done establishing cell connectivity
+[0]  00:00:00.4  Number of cells per partition (max,min,avg) = 403,399,400
+
+[0]  00:00:00.4  Mesh statistics:
+[0]  00:00:00.4    Global cell count             : 1600
+[0]  00:00:00.4    Local cell count (avg,max,min): 400,403,399
+[0]  00:00:00.4    Ghost-to-local ratio (avg)    : 0.128737
+
+[0]  00:00:00.4  Boundary 0 set as Robin with a,b,f = (0.25,0.5,0) 
+[0]  00:00:00.4  Boundary 2 set as Reflecting.
+[0]  00:00:00.4  Boundary 3 set as Reflecting.
+[0]  00:00:00.4  Boundary 1 set as Robin with a,b,f = (0.25,0.5,0.1) 
+
+[0]  00:00:00.4  00:00:00.4 DFEMDiffusionSolver: Initializing DFEM Diffusion solver 
+[0]  00:00:00.4  Global num cells: 1600
+[0]  00:00:00.4  Boundary 0 set to robin.0.25,0.5,0
+[0]  00:00:00.4  Boundary 1 set to robin.0.25,0.5,0.1
+[0]  00:00:00.4  Boundary 2 set to reflecting.
+[0]  00:00:00.4  Boundary 3 set to reflecting.
+[0]  00:00:00.4  Num local DOFs: 1596
+[0]  00:00:00.4  Num globl DOFs: 6400
+
+[0]  00:00:00.4  Executing DFEM IP Diffusion solver
+[0]  00:00:00.4  Assembling system: 
+[0]  00:00:01.2  Global assembly
+[0]  00:00:01.2  Done global assembly
+[0]  00:00:01.2  Solving: 
+[0]  00:00:01.2  DFEMDiffusionSolver iteration = 0, residual = 3.703659e+02
+[0]  00:00:01.2  DFEMDiffusionSolver iteration = 1, residual = 1.413172e+01
+[0]  00:00:01.3  DFEMDiffusionSolver iteration = 2, residual = 1.559926e+00
+[0]  00:00:01.3  DFEMDiffusionSolver iteration = 3, residual = 2.448430e-01
+[0]  00:00:01.3  DFEMDiffusionSolver iteration = 4, residual = 4.984254e-02
+[0]  00:00:01.3  DFEMDiffusionSolver iteration = 5, residual = 1.446845e-02
+[0]  00:00:01.3  DFEMDiffusionSolver iteration = 6, residual = 3.912884e-03
+[0]  00:00:01.3  DFEMDiffusionSolver iteration = 7, residual = 1.121090e-03
+[0]  00:00:01.3  DFEMDiffusionSolver iteration = 8, residual = 1.731887e-04
+[0]  00:00:01.3  DFEMDiffusionSolver iteration = 9, residual = 3.688048e-05
+[0]  00:00:01.3  DFEMDiffusionSolver iteration = 10, residual = 8.598199e-06
+[0]  00:00:01.3  DFEMDiffusionSolver iteration = 11, residual = 2.182093e-06
+[0]  00:00:01.3  DFEMDiffusionSolver iteration = 12, residual = 5.607857e-07
+[0]  00:00:01.3  DFEMDiffusionSolver iteration = 13, residual = 1.192323e-07
+[0]  00:00:01.3  Done solving
+Avg-value=0.241757
+
+Total peak host memory usage: 0.256524 GB
+Elapsed execution time: 00:00:01.3
+2026-12-11 19:46:45 OpenSn finished execution
