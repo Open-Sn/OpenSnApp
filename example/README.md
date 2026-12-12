@@ -38,8 +38,9 @@ The input is the same with the console application and with the Python module.
 Build against an installed OpenSn, with the compiler, MPI, and Python that
 built it. The Python module also needs an OpenSn built with
 `-DOPENSN_WITH_PYTHON_MODULE=ON`, whose `cmake --install` installs `pyopensn`
-in `<OpenSn install prefix>/lib/pythonX.Y/site-packages`. CMake reports that
-directory as `OpenSn_PYTHON_DIR`. Use that `pyopensn`, not one that pip
+in `<OpenSn install prefix>/<libdir>/pythonX.Y/site-packages`, where `<libdir>`
+is usually `lib` or `lib64`. CMake reports that directory as
+`OpenSn_PYTHON_DIR`. Use that `pyopensn`, not one that pip
 installed, so that the module and `pyopensn` load the same `libopensn`.
 
 ```shell
