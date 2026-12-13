@@ -1,8 +1,9 @@
-name: Nightly Tests
+name: Application Tests
 
+# Builds OpenSn main and tests the ROM, diffusion, and example applications against it. Pull
+# requests and pushes to main start this workflow. The CI machine also starts a nightly run from
+# cron with `gh workflow run`, not with GitHub's scheduler, to catch OpenSn changes.
 on:
-  schedule:
-    - cron: "0 0 * * *"
   push:
     branches: [main]
   workflow_dispatch:
