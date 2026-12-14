@@ -1,12 +1,11 @@
-name: Nightly Tests (latest libROM)
+name: Nightly libROM Head Tests
 
 # Builds the ROM application against the head of libROM's default branch, so upstream libROM
 # changes are caught before they reach the installed libROM used by nightly.yaml. Not run on pull
-# requests: a libROM regression should not block changes to this repository.
+# requests: a libROM regression should not block changes to this repository. The CI machine starts
+# the nightly run from cron with `gh workflow run`, not with GitHub's scheduler.
 
 on:
-  schedule:
-    - cron: "0 6 * * *"
   workflow_dispatch:
 
 jobs:

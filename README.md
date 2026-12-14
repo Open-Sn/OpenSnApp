@@ -1,4 +1,4 @@
-[![Nightly Tests](https://github.com/Open-Sn/OpenSnApp/actions/workflows/nightly.yaml/badge.svg)](https://github.com/Open-Sn/OpenSnApp/actions/workflows/nightly.yaml)
+[![Application Tests](https://img.shields.io/github/actions/workflow/status/Open-Sn/OpenSnApp/nightly.yaml?branch=main&label=application%20tests)](https://github.com/Open-Sn/OpenSnApp/actions/workflows/nightly.yaml)
 
 # OpenSn Applications
 
